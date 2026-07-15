@@ -21,6 +21,9 @@ To stop the stack, run `docker compose down`. Add `-v` if you also want to remov
 
 For the full step-by-step guide, including non-Docker development and troubleshooting, see [LOCAL_RUN.md](LOCAL_RUN.md).
 
+For detailed MongoDB setup with Docker, a local installation, or MongoDB Atlas,
+see [DATABASE.md](DATABASE.md).
+
 ## Run without Docker
 
 You need Node.js 20+ and a MongoDB instance.
