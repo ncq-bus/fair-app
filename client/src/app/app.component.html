@@ -1,0 +1,16 @@
+<main>
+  @if (step === 'welcome') {
+    <section class="card welcome" aria-labelledby="welcome-title">
+      <p class="eyebrow">HELLO MAP</p><h1 id="welcome-title">Hello.</h1><p>What should we call you?</p>
+      <form (ngSubmit)="continue()"><label for="name">Your name</label><input id="name" name="name" [(ngModel)]="name" autocomplete="name" maxlength="80" placeholder="Ada Lovelace" autofocus>
+        @if (error) { <p class="error" role="alert">{{ error }}</p> }
+        <button type="submit">Continue</button>
+      </form>
+    </section>
+  } @else {
+    <section class="map-page" aria-labelledby="map-title">
+      <header><div><p class="eyebrow">HELLO, {{ name | uppercase }}</p><h1 id="map-title">Your location</h1></div><button class="secondary" (click)="requestLocation()" [disabled]="locating">{{ locating ? 'Locating…' : 'Refresh location' }}</button></header>
+      <p class="location-status" aria-live="polite">{{ locationText }}</p><div id="map" aria-label="Map showing your current location"></div><p class="privacy">Your location stays in this browser and is never saved to your profile.</p>
+    </section>
+  }
+</main>
