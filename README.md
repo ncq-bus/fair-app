@@ -2,6 +2,8 @@
 
 A deliberately minimal MEAN application. A visitor enters their name, grants browser location access, and sees their current position on a map. The name becomes a persisted user profile.
 
+After location is granted, the map is the Fair Dashboard. Its Explore view lists rides and shops; visitors can like shop items and create a QR check-in or demo in-app ride checkout. Ride receipts and likes are saved to the profile.
+
 ## Stack
 
 - Angular client
@@ -86,6 +88,10 @@ server/       Express API and Mongo profile model
 ```
 
 `GET /api/health` returns API status.
+
+`GET /api/explore` returns the available rides and shops.
+
+`PUT /api/profiles/:name/likes` toggles a shop item in a profile. `POST /api/profiles/:name/rides/:rideId/purchases` creates a ride receipt using `qr` or `direct` as the payment method. The checkout is a demo flow: it does not process a real payment or store payment credentials.
 
 ## Location and privacy
 

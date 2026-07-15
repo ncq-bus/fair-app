@@ -1,16 +1,27 @@
 <main>
   @if (step === 'welcome') {
     <section class="card welcome" aria-labelledby="welcome-title">
-      <p class="eyebrow">HELLO MAP</p><h1 id="welcome-title">Hello.</h1><p>What should we call you?</p>
+      <p class="eyebrow">FAIR APP</p><h1 id="welcome-title">Welcome.</h1><p>What should we call you?</p>
       <form (ngSubmit)="continue()"><label for="name">Your name</label><input id="name" name="name" [(ngModel)]="name" autocomplete="name" maxlength="80" placeholder="Ada Lovelace" autofocus>
-        @if (error) { <p class="error" role="alert">{{ error }}</p> }
-        <button type="submit">Continue</button>
+        @if (error) { <p class="error" role="alert">{{ error }}</p> }<button type="submit">Continue</button>
       </form>
     </section>
+  } @else if (step === 'dashboard') {
+    <section class="dashboard" aria-labelledby="dashboard-title">
+      <header class="topbar"><div><p class="eyebrow">HELLO, {{ name | uppercase }}</p><h1 id="dashboard-title">Your fair dashboard</h1></div><button class="secondary" (click)="requestLocation()" [disabled]="locating">{{ locating ? 'Locating...' : 'Refresh location' }}</button></header>
+      <div class="location-card"><div><p class="label">CURRENT LOCATION</p><p class="location-status" aria-live="polite">{{ locationText }}</p></div><button (click)="explore()">Explore the fair</button></div>
+      <div id="map" aria-label="Map showing your current location"></div><p class="privacy">Your location stays in this browser and is never saved to your profile.</p>
+      @if (profile?.ridePurchases?.length) { <section class="history"><h2>Your ride receipts</h2>@for (purchase of profile!.ridePurchases; track purchase.receiptNumber) { <p><strong>{{ purchase.rideName }}</strong> - ${{ purchase.amount }} - {{ purchase.receiptNumber }}</p> }</section> }
+    </section>
   } @else {
-    <section class="map-page" aria-labelledby="map-title">
-      <header><div><p class="eyebrow">HELLO, {{ name | uppercase }}</p><h1 id="map-title">Your location</h1></div><button class="secondary" (click)="requestLocation()" [disabled]="locating">{{ locating ? 'Locating…' : 'Refresh location' }}</button></header>
-      <p class="location-status" aria-live="polite">{{ locationText }}</p><div id="map" aria-label="Map showing your current location"></div><p class="privacy">Your location stays in this browser and is never saved to your profile.</p>
+    <section class="explore-page" aria-labelledby="explore-title">
+      <header class="topbar"><div><p class="eyebrow">FAIR DASHBOARD</p><h1 id="explore-title">Explore</h1></div><button class="secondary" (click)="step = 'dashboard'">Back to dashboard</button></header>
+      @if (error) { <p class="error" role="alert">{{ error }}</p> }
+      <section><div class="section-heading"><div><p class="label">NEXT FEATURE</p><h2>Fun rides</h2></div><p>Choose a ride, then scan at the gate or pay in the app.</p></div><div class="ride-grid">@for (ride of rides; track ride.id) { <article class="ride-card"><span>{{ ride.category }}</span><h3>{{ ride.name }}</h3><p>{{ ride.description }}</p><div><small>{{ ride.duration }}</small><strong>${{ ride.price }}</strong></div><button (click)="chooseRide(ride)">Select ride</button></article> }</div></section>
+      <section class="shops"><div class="section-heading"><div><p class="label">FOOD, TREATS AND GAMES</p><h2>Shops</h2></div><p>Save items you want to find later.</p></div><div class="shop-grid">@for (shop of shops; track shop.id) { <article class="shop-card"><p class="shop-type">{{ shop.category }}</p><h3>{{ shop.name }}</h3><ul>@for (item of shop.items; track item.id) { <li><span>{{ item.name }} <small>${{ item.price }}</small></span><button class="like" [class.active]="isLiked(shop.id, item.id)" (click)="toggleLike(shop.id, item.id)" [attr.aria-label]="'Like ' + item.name">{{ isLiked(shop.id, item.id) ? '♥' : '♡' }}</button></li> }</ul></article> }</div></section>
     </section>
   }
 </main>
+@if (checkoutOpen && selectedRide) { <div class="modal-backdrop"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="checkout-title"><button class="close" (click)="checkoutOpen = false">x</button><p class="eyebrow">RIDE CHECKOUT</p><h2 id="checkout-title">{{ selectedRide.name }}</h2><p>{{ selectedRide.duration }} - ${{ selectedRide.price }}</p><p class="notice">Demo checkout: no real payment is collected. A receipt is saved to your profile.</p>@if (paymentError) { <p class="error">{{ paymentError }}</p> }<button (click)="openQrScanner()" [disabled]="paymentSubmitting">Scan gate QR code</button><button class="secondary full" (click)="payDirectly()" [disabled]="paymentSubmitting">{{ paymentSubmitting ? 'Completing...' : 'Pay in app' }}</button></section></div> }
+@if (qrOpen) { <div class="modal-backdrop"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="qr-title"><button class="close" (click)="closeQrScanner()">x</button><p class="eyebrow">QR CHECK-IN</p><h2 id="qr-title">Scan ride code</h2><video id="qr-video" muted playsinline></video><p>{{ scannerMessage }}</p><button (click)="confirmQrScan()">Confirm scan</button></section></div> }
+@if (receipt) { <div class="modal-backdrop"><section class="modal receipt" role="dialog" aria-modal="true" aria-labelledby="receipt-title"><button class="close" (click)="receipt = undefined">x</button><p class="eyebrow">PAYMENT RECEIPT</p><h2 id="receipt-title">You're booked!</h2><p><strong>{{ receipt.rideName }}</strong></p><p>${{ receipt.amount }} paid by {{ receipt.paymentMethod === 'qr' ? 'QR check-in' : 'in-app checkout' }}.</p><p class="receipt-number">{{ receipt.receiptNumber }}</p><p>Your receipt is now saved to your profile.</p><button (click)="receipt = undefined">Done</button></section></div> }
